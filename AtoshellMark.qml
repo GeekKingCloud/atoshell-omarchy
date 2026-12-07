@@ -1,18 +1,60 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs.Commons
 
 Item {
     id: root
 
-    // Runtime treatment: the hand-drawn outer shell carries the user's theme
-    // accent; the prompt remains ordinary foreground so the mark stays a logo,
-    // not a terminal affordance.
-    property color frameColor: Color.accent
-    property color promptColor: Color.foreground
+    // The Atoshell prompt drawn as brush strokes (the "kana" variant): a く-like
+    // chevron pressed at its start, folded at the point and swept out, and an
+    // underline written like 一. No frame, so it sits in the bar like any other
+    // single-colour icon. `cursorColor` tints only the underline.
+    property color color: Color.foreground
+    property color cursorColor: color
     property bool componentReady: false
     property bool shapeRebuildPending: false
-    readonly property real fittedScale: Math.min(width / 261, height / 247)
+
+    // Device pixels per logical pixel: the window's real (possibly fractional)
+    // ratio. Qt's Screen ratio is a whole number at fractional scales.
+    readonly property real dpr: {
+        var w = root.QsWindow ? root.QsWindow.window : null
+        var r = w && w.devicePixelRatio > 0 ? w.devicePixelRatio : Screen.devicePixelRatio
+        return r > 0 ? r : 1
+    }
+
+    // The 12-unit design grid's origin in device pixels, and device pixels per
+    // grid unit. Reading every ancestor's geometry makes this re-run whenever
+    // the bar moves the icon, so the strokes stay on the pixel grid.
+    readonly property var placement: {
+        for (var it = grid; it; it = it.parent) {
+            it.x; it.y; it.width; it.height; it.scale
+        }
+        var a = grid.mapToItem(null, 0, 0)
+        var b = grid.mapToItem(null, 12, 0)
+        var s = (b.x - a.x) / 12 * root.dpr
+        return { x: a.x * root.dpr, y: a.y * root.dpr, scale: s > 0 ? s : root.dpr }
+    }
+    readonly property real devScale: placement.scale
+
+    function snap(v, s) {
+        return Math.round(v * s) / s
+    }
+
+    // 一 with a tome: an entry press tipped up-left, a flat body whose top and
+    // bottom edges sit on device pixels, and a slight swell into a rounded stop.
+    function underlinePath(s) {
+        var bot = snap(12, s)
+        var top = bot - Math.max(1, Math.round(1.5 * s)) / s
+        var x0 = 5.4, x1 = 12
+        return "M" + [x0, top - 0.35]
+            + " C" + [x0 + 0.6, top - 0.35, x0 + 1.0, top, x0 + 1.8, top]
+            + " L" + [x1 - 2.2, top]
+            + " C" + [x1 - 1.5, top, x1 - 1.2, top - 0.4, x1 - 0.6, top - 0.4]
+            + " C" + [x1 + 0.05, top - 0.4, x1 + 0.1, bot, x1 - 0.8, bot]
+            + " L" + [x0 + 1.0, bot]
+            + " C" + [x0 + 0.3, bot, x0 - 0.2, top + 0.2, x0, top - 0.35] + " Z"
+    }
 
     function scheduleShapeRebuild() {
         if (!componentReady || shapeRebuildPending)
@@ -27,54 +69,68 @@ Item {
     }
 
     Component.onCompleted: componentReady = true
-    onFrameColorChanged: scheduleShapeRebuild()
-    onPromptColorChanged: scheduleShapeRebuild()
+    onColorChanged: scheduleShapeRebuild()
+    onCursorColorChanged: scheduleShapeRebuild()
 
-    Loader {
-        id: shapeLoader
+    Item {
+        id: grid
 
-        anchors.fill: parent
+        width: 12
+        height: 12
+        // Never 0, even before layout: the bar measures icon bounds through
+        // this scale, and a zero-scale start leaves those bounds empty.
+        scale: Math.max(0.01, Math.min(root.width, root.height) / 12)
+        transformOrigin: Item.TopLeft
+        x: (root.width - 12 * scale) / 2
+        y: (root.height - 12 * scale) / 2
 
-        sourceComponent: Component {
-            Item {
-                width: shapeLoader.width
-                height: shapeLoader.height
+        Item {
+            // Shifts the whole mark by under a device pixel so its origin lands
+            // on the pixel grid. The transparent box gives the bar a fixed 12x12
+            // ink box to size and centre from, whatever the shift.
+            width: 12
+            height: 12
+            transform: Translate {
+                x: (Math.round(root.placement.x) - root.placement.x) / root.devScale
+                y: (Math.round(root.placement.y) - root.placement.y) / root.devScale
+            }
 
-                Shape {
-                    width: 261
-                    height: 247
-                    x: (root.width - width * scale) / 2
-                    y: (root.height - height * scale) / 2
-                    scale: root.fittedScale
-                    transformOrigin: Item.TopLeft
-                    antialiasing: true
+            Rectangle {
+                width: 12
+                height: 12
+                color: "transparent"
+            }
 
-                    ShapePath {
-                        fillColor: root.frameColor
-                        strokeWidth: 0
+            Loader {
+                id: shapeLoader
 
-                        PathSvg {
-                            path: "M200.396 6.36333C142.229 16.3446 61.4118 35.7628 27.1642 47.9219C20.2784 50.2811 19.916 50.2811 18.8288 46.833C17.1979 41.9331 11.7618 43.2034 11.037 48.4663C10.6746 50.644 8.1377 53.7292 5.05723 55.181C-1.46613 58.6291 -1.64733 61.1698 4.33241 62.6216L8.86252 63.7105V98.5543C8.86252 145.557 10.3122 170.783 14.4799 197.641C19.1912 228.13 18.6476 226.678 27.3454 226.678H34.7748L33.6875 218.874C33.1439 214.7 31.5131 203.812 29.8822 194.919C28.2514 185.845 26.6206 175.683 26.2581 172.234C24.6273 159.35 21.0032 63.3475 21.9092 62.2586C22.4529 61.7142 31.5131 59.355 41.8417 56.8143C51.9892 54.4551 69.566 50.2811 80.4383 47.7404C130.994 35.9443 225.945 17.9779 238.086 17.9779C242.616 17.9779 242.616 18.1594 241.348 28.3222C240.623 34.1295 240.079 78.5917 239.898 127.228V215.608L225.402 216.515C217.429 217.06 193.872 218.33 173.034 219.419C132.263 221.597 102.726 224.5 62.3178 230.489C31.8755 234.845 23.3589 237.022 23.3589 240.107C23.3589 247.729 44.9222 248.274 98.5587 242.285C131.538 238.474 168.866 235.933 209.093 234.845C261.28 233.211 260.737 233.393 260.737 221.052C260.737 217.604 259.831 215.789 258.019 215.789C256.025 215.789 255.301 213.793 255.301 208.712C255.301 198.186 251.858 120.15 250.77 109.624C250.408 104.543 249.502 80.0435 248.777 55.181C247.69 7.63368 246.421 -0.35137 239.898 0.0115863C237.905 0.0115863 220.147 2.91524 200.396 6.36333Z"
+                width: 12
+                height: 12
+
+                sourceComponent: Component {
+                    Shape {
+                        width: 12
+                        height: 12
+                        preferredRendererType: Shape.CurveRenderer
+
+                        ShapePath {
+                            fillColor: root.color
+                            strokeWidth: -1
+
+                            PathSvg {
+                                path: "M0.64 2.04 L1.04 2.22 L1.43 2.41 L1.82 2.61 L2.21 2.81 L2.60 3.03 L2.99 3.26 L3.37 3.49 L3.76 3.74 L4.13 3.99 L4.51 4.25 L4.88 4.52 L5.24 4.80 L5.59 5.08 L5.93 5.37 L6.27 5.67 L6.10 5.48 L6.24 5.33 L5.88 5.70 L5.53 6.07 L5.17 6.43 L4.81 6.79 L4.44 7.16 L4.07 7.52 L3.70 7.88 L3.32 8.24 L2.93 8.60 L2.54 8.96 L2.14 9.33 L1.74 9.70 L1.33 10.07 L0.92 10.45 L0.52 10.86 L0.58 10.94 L1.09 10.67 L1.57 10.39 L2.04 10.09 L2.51 9.80 L2.96 9.50 L3.41 9.20 L3.85 8.90 L4.29 8.60 L4.72 8.29 L5.15 7.98 L5.57 7.67 L5.98 7.35 L6.40 7.03 L6.81 6.71 L7.21 6.38 L8.10 5.52 L7.28 4.66 L6.95 4.30 L6.60 3.96 L6.25 3.62 L5.88 3.29 L5.51 2.97 L5.13 2.66 L4.74 2.35 L4.35 2.06 L3.96 1.77 L3.56 1.49 L3.16 1.23 L2.76 0.97 L2.35 0.72 L1.95 0.48 L1.56 0.26 L1.18 0.15 L0.79 0.20 L0.45 0.39 L0.21 0.69 L0.10 1.07 L0.15 1.46 L0.34 1.80 Z"
+                            }
+
                         }
 
-                    }
+                        ShapePath {
+                            fillColor: root.cursorColor
+                            strokeWidth: -1
 
-                    ShapePath {
-                        fillColor: root.promptColor
-                        strokeWidth: 0
+                            PathSvg {
+                                path: root.underlinePath(root.devScale)
+                            }
 
-                        PathSvg {
-                            path: "M55.7437 81.2636C55.7437 89.7312 78.9725 113.873 97.3015 124.322L107.283 130.087L102.746 132.79C89.4981 141.437 72.8023 161.075 69.3543 172.245C68.084 176.569 72.4394 183.415 76.4318 183.415C77.5207 183.415 81.3317 178.01 84.7797 171.164C88.5907 163.777 96.0312 154.049 104.198 145.941C117.082 132.79 117.445 132.61 124.523 133.871C132.145 135.132 132.689 134.771 134.504 127.205C136.137 120.539 132.326 117.476 120.712 116.215C106.012 114.413 82.4205 102.162 69.7172 89.3709C59.0102 78.9215 55.7437 76.9398 55.7437 81.2636Z"
-                        }
-
-                    }
-
-                    ShapePath {
-                        fillColor: root.promptColor
-                        strokeWidth: 0
-
-                        PathSvg {
-                            path: "M175.766 165.4C145.809 167.628 129.469 170.413 129.469 173.755C129.469 177.839 135.461 178.396 170.138 177.839L202.637 177.282L204.453 171.898C206.087 166.7 203.908 162.987 199.369 163.73C198.461 163.73 187.749 164.658 175.766 165.4Z"
                         }
 
                     }

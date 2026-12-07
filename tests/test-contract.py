@@ -33,13 +33,16 @@ for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml"
 assert (ROOT / "assets" / "atoshell-mark.svg").is_file(), "missing canonical Atoshell vector mark"
 
 mark = (ROOT / "AtoshellMark.qml").read_text(encoding="utf-8")
-assert "property color frameColor" in mark
-assert "property color promptColor" in mark
-assert "fillColor: root.frameColor" in mark
-assert mark.count("fillColor: root.promptColor") == 2
-assert "PathSvg" in mark, "runtime mark should preserve the canonical hand-drawn paths"
-assert "onFrameColorChanged: scheduleShapeRebuild()" in mark
-assert "onPromptColorChanged: scheduleShapeRebuild()" in mark
+assert "property color color" in mark
+assert "property color cursorColor" in mark
+assert mark.count("fillColor: root.color") == 1
+assert mark.count("fillColor: root.cursorColor") == 1
+assert "PathSvg" in mark
+assert "preferredRendererType: Shape.CurveRenderer" in mark, "the tiny bar mark needs antialiased curves"
+assert "devicePixelRatio" in mark and "Translate" in mark, "the bar mark snaps to device pixels"
+assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's icon bounds empty"
+assert "onColorChanged: scheduleShapeRebuild()" in mark
+assert "onCursorColorChanged: scheduleShapeRebuild()" in mark
 assert "shapeLoader.active = false" in mark, "theme switches must rebuild the tiny cached Shape"
 
 helper = (ROOT / "bin" / "atoshell-snapshot").read_text(encoding="utf-8")
@@ -52,10 +55,11 @@ assert "KeyboardPanel" in bar
 assert "PanelKeyCatcher" in bar
 assert "PanelHero" in bar
 assert bar.count("AtoshellMark {") == 2
-assert bar.count("frameColor: Color.accent") == 2
-assert bar.count("promptColor: root.foreground") == 2
+assert bar.count("color: root.foreground") >= 2
+assert bar.count("cursorColor: Color.accent") == 1, "only the panel header tints the underline"
+assert "frameColor" not in bar and "promptColor" not in bar
 assert "useActiveColor" not in bar
-assert "activeColor:" not in bar, "queue state must not recolor anything beyond the mark frame"
+assert "activeColor:" not in bar, "queue state must not recolor the mark"
 assert 'assets/atoshell-mark.svg' not in bar, "fixed-color brand SVG must not drive the runtime mark"
 assert "ACTIVE" in bar and "UP NEXT" in bar and "BLOCKED" in bar
 assert "textFormat: Text.PlainText" in bar
