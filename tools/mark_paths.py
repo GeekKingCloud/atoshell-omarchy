@@ -4,9 +4,11 @@
 The bar mark is drawn on a 12x12 grid (Omarchy's bar icon size, so one unit is
 one logical pixel). The chevron is one brush stroke written like a mirrored く:
 a round press at the top left, a fold at the point and a harai sweep that thins
-to a tip at the bottom left. This script turns its centreline and width profile
-into the filled outline that AtoshellMark.qml stores in PathSvg; the underline
-is built in QML because its edges are snapped to device pixels at runtime.
+to a tip at the bottom left. The chevron keeps to the upper left (x 0-7,
+y 0-9.4) so the underline sits beside and below it, like `>_`. This script
+turns its centreline and width profile into the filled outline that
+AtoshellMark.qml stores in PathSvg; the underline is built in QML because its
+edges are snapped to device pixels at runtime.
 
     python3 tools/mark_paths.py            # print the chevron path
     python3 tools/mark_paths.py --svg F    # also write a 12x12 preview SVG
@@ -69,8 +71,8 @@ def brush(segments, widths, n=16, round_start=True):
 
 
 def chevron():
-    upper = ((1.1, 1.15), (3.2, 2.2), (5.4, 3.7), (7.1, 5.5))
-    lower = ((7.1, 5.5), (5.1, 7.4), (3.0, 9.1), (0.55, 10.9))
+    upper = ((1.1, 1.15), (2.9, 2.05), (4.6, 3.3), (5.9, 4.75))
+    lower = ((5.9, 4.75), (4.4, 6.3), (2.8, 7.7), (0.55, 9.3))
 
     def width(t):
         if t <= 0.5:
