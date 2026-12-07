@@ -35,7 +35,28 @@ Item {
         var s = (b.x - a.x) / 12 * root.dpr
         return { x: a.x * root.dpr, y: a.y * root.dpr, scale: s > 0 ? s : root.dpr }
     }
-    readonly property real devScale: placement.scale
+
+    // Applied one event-loop turn later, outside the bar's own bounds pass: the
+    // bar sizes the icon from its bounds, so reading position while it measures
+    // would be a binding loop. Before layout the grid is near zero size; leave
+    // the mark unshifted until it is real.
+    property real devScale: dpr
+    property real snapX: 0
+    property real snapY: 0
+
+    onPlacementChanged: Qt.callLater(root.remeasure)
+
+    function remeasure() {
+        var p = placement
+        if (!(p.scale > 0.25)) {
+            snapX = 0
+            snapY = 0
+            return
+        }
+        devScale = p.scale
+        snapX = (Math.round(p.x) - p.x) / p.scale
+        snapY = (Math.round(p.y) - p.y) / p.scale
+    }
 
     function snap(v, s) {
         return Math.round(v * s) / s
@@ -68,7 +89,10 @@ Item {
         });
     }
 
-    Component.onCompleted: componentReady = true
+    Component.onCompleted: {
+        componentReady = true
+        Qt.callLater(root.remeasure)
+    }
     onColorChanged: scheduleShapeRebuild()
     onCursorColorChanged: scheduleShapeRebuild()
 
@@ -91,8 +115,8 @@ Item {
             width: 12
             height: 12
             transform: Translate {
-                x: (Math.round(root.placement.x) - root.placement.x) / root.devScale
-                y: (Math.round(root.placement.y) - root.placement.y) / root.devScale
+                x: root.snapX
+                y: root.snapY
             }
 
             Rectangle {

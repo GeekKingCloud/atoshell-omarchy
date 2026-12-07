@@ -41,6 +41,7 @@ assert "PathSvg" in mark
 assert "preferredRendererType: Shape.CurveRenderer" in mark, "the tiny bar mark needs antialiased curves"
 assert "devicePixelRatio" in mark and "Translate" in mark, "the bar mark snaps to device pixels"
 assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's icon bounds empty"
+assert "Qt.callLater(root.remeasure)" in mark, "snap after the bar measures icon bounds, never during it"
 assert "onColorChanged: scheduleShapeRebuild()" in mark
 assert "onCursorColorChanged: scheduleShapeRebuild()" in mark
 assert "shapeLoader.active = false" in mark, "theme switches must rebuild the tiny cached Shape"
