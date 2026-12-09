@@ -164,7 +164,8 @@ Panel {
       Item {
         AtoshellMark {
           anchors.fill: parent
-          color: root.foreground
+          frameColor: Color.accent
+          promptColor: root.foreground
         }
         Rectangle {
           visible: Number((root.snapshot.counts || {}).blocked || 0) > 0
@@ -240,8 +241,8 @@ Panel {
                 height: width
                 AtoshellMark {
                   anchors.fill: parent
-                  color: root.foreground
-                  cursorColor: Color.accent
+                  frameColor: Color.accent
+                  promptColor: root.foreground
                 }
                 Rectangle {
                   visible: Number((root.snapshot.counts || {}).blocked || 0) > 0

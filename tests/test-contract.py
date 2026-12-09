@@ -24,7 +24,7 @@ schema = {item["key"]: item for item in widget["schema"]}
 assert schema["projectPath"]["type"] == "path"
 assert schema["refreshIntervalSec"]["type"] == "integer"
 
-for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml", "AtoshellMark.qml"):
+for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml", "AtoshellMark.qml", "MarkLayout.js"):
     path = ROOT / name
     assert path.is_file(), f"missing {name}"
     source = path.read_text(encoding="utf-8")
@@ -33,18 +33,16 @@ for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml"
 assert (ROOT / "assets" / "atoshell-mark.svg").is_file(), "missing canonical Atoshell vector mark"
 
 mark = (ROOT / "AtoshellMark.qml").read_text(encoding="utf-8")
-assert "property color color" in mark
-assert "property color cursorColor" in mark
-assert mark.count("fillColor: root.color") == 1
-assert mark.count("fillColor: root.cursorColor") == 1
-assert "PathSvg" in mark
-assert "preferredRendererType: Shape.CurveRenderer" in mark, "the tiny bar mark needs antialiased curves"
+assert "property color frameColor: Color.accent" in mark
+assert "property color promptColor: Color.foreground" in mark
+assert 'import "MarkLayout.js" as MarkLayout' in mark
+assert "MarkLayout.rects(Math.round(12 * devScale))" in mark, "the mark is laid out in whole device pixels"
+assert "antialiasing: false" in mark
+assert "PathSvg" not in mark and "Shape" not in mark, "scaled vector paths blur at the bar's 12 px"
 assert "devicePixelRatio" in mark and "Translate" in mark, "the bar mark snaps to device pixels"
 assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's icon bounds empty"
 assert "Qt.callLater(root.remeasure)" in mark, "snap after the bar measures icon bounds, never during it"
-assert "onColorChanged: scheduleShapeRebuild()" in mark
-assert "onCursorColorChanged: scheduleShapeRebuild()" in mark
-assert "shapeLoader.active = false" in mark, "theme switches must rebuild the tiny cached Shape"
+assert (ROOT / "MarkLayout.js").read_text(encoding="utf-8").startswith(".pragma library")
 
 helper = (ROOT / "bin" / "atoshell-snapshot").read_text(encoding="utf-8")
 assert 'cd -- "$project"' in helper
@@ -56,9 +54,8 @@ assert "KeyboardPanel" in bar
 assert "PanelKeyCatcher" in bar
 assert "PanelHero" in bar
 assert bar.count("AtoshellMark {") == 2
-assert bar.count("color: root.foreground") >= 2
-assert bar.count("cursorColor: Color.accent") == 1, "only the panel header tints the underline"
-assert "frameColor" not in bar and "promptColor" not in bar
+assert bar.count("frameColor: Color.accent") == 2
+assert bar.count("promptColor: root.foreground") == 2
 assert "useActiveColor" not in bar
 assert "activeColor:" not in bar, "queue state must not recolor the mark"
 assert 'assets/atoshell-mark.svg' not in bar, "fixed-color brand SVG must not drive the runtime mark"

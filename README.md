@@ -18,7 +18,7 @@ A small, read-only Omarchy Quattro panel for watching an Atoshell queue while co
 
 These three captures show one example of each useful view rather than repeating every state/theme combination. They are rendered from the real plugin QML through Quickshell's Qt OpenGL/RHI scenegraph with representative queue data—not HTML mockups. Each checked-in PNG retains two source pixels per intended README display pixel; the taskbar source was rendered at compositor scale 16. GitHub receives the HiDPI assets with explicit display widths rather than enlarging low-resolution crops.
 
-In the bar, the mark is the Atoshell prompt alone, written as brush strokes: a く-like chevron with a 一-like underline beside it and lower down, like `>_`, without the frame, in the bar's normal foreground like the other icons. It is drawn on the bar's 12 px icon grid and snapped to device pixels, so it stays sharp at 1x and fractional scales. The panel header tints the underline with the theme accent. The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets; `tools/mark_paths.py` regenerates the chevron outline. (The taskbar close-up above still shows the earlier framed mark.)
+The mark is the Atoshell box with the `>_` prompt inside: the box follows the active theme accent and the prompt the normal foreground. In the bar it is drawn in whole device pixels at each screen's own scale (`MarkLayout.js`) and snapped to the pixel grid, so its 1 px lines stay crisp at 1x and at fractional scales such as 1.5x; the box's sides are straight because the hand-drawn tilt cannot land on whole pixels. `node tools/mark_preview.js` prints the layout for any size. The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets.
 
 ## What v1 shows
 
@@ -119,6 +119,7 @@ The helper emits one stable JSON envelope. It derives blocked downstream tickets
 bash tests/test-snapshot.sh
 python3 tests/test-contract.py
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/model-smoke.qml
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/mark-layout.qml
 shellcheck -x bin/atoshell-snapshot tests/test-snapshot.sh
 omarchy plugin validate .
 ```
