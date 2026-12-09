@@ -18,7 +18,7 @@ A small, read-only Omarchy Quattro panel for watching an Atoshell queue while co
 
 These three captures show one example of each useful view rather than repeating every state/theme combination. They are rendered from the real plugin QML through Quickshell's Qt OpenGL/RHI scenegraph with representative queue data—not HTML mockups. Each checked-in PNG retains two source pixels per intended README display pixel; the taskbar source was rendered at compositor scale 16. GitHub receives the HiDPI assets with explicit display widths rather than enlarging low-resolution crops.
 
-The mark is the Atoshell box with the `>_` prompt inside: the box follows the active theme accent and the prompt the normal foreground. In the bar it is drawn in whole device pixels at each screen's own scale (`MarkLayout.js`) and snapped to the pixel grid, so its 1 px lines stay crisp at 1x and at fractional scales such as 1.5x; the box's sides are straight because the hand-drawn tilt cannot land on whole pixels. `node tools/mark_preview.js` prints the layout for any size. The panel header, which has room for brush strokes, shows the canonical hand-drawn mark instead (`AtoshellLogo.qml`: the artwork in `assets/atoshell-mark.svg` in the theme's accent and foreground, drawn with antialiased curves). The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets.
+The mark is the Atoshell box with the `>_` prompt inside: the box follows the active theme accent and the prompt the normal foreground. In the bar the box is the hand-drawn one redrawn pixel by pixel: the three brush strokes of 口, with the entry tick, the top edge rising to the right, the pressed shoulder and the tail past the bottom, drawn separately for 12 px (1x) and 18 px (1.5x) in `MarkLayout.js` and snapped to the pixel grid. Stroke bodies are whole device pixels and partial pixels appear only where a stroke lands or lifts, so the mark stays crisp; other scales reuse one of the two drawings at a whole-number zoom. `node tools/mark_preview.js` prints the drawing for any size. The panel header, which has room for brush strokes, shows the canonical hand-drawn mark instead (`AtoshellLogo.qml`: the artwork in `assets/atoshell-mark.svg` in the theme's accent and foreground, drawn with antialiased curves). The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets.
 
 ## What v1 shows
 
@@ -120,6 +120,7 @@ bash tests/test-snapshot.sh
 python3 tests/test-contract.py
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/model-smoke.qml
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/mark-layout.qml
+QT_QPA_PLATFORM=offscreen qml6 -I tests/stubs tests/mark-press.qml
 shellcheck -x bin/atoshell-snapshot tests/test-snapshot.sh
 omarchy plugin validate .
 ```
