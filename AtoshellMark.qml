@@ -6,15 +6,16 @@ import "MarkLayout.js" as MarkLayout
 Item {
     id: root
 
-    // The Atoshell mark: the box with the `>_` prompt inside. The box carries
-    // the theme accent and the prompt stays ordinary foreground, so the mark
-    // reads as a logo, not a terminal affordance.
+    // The bar's Atoshell mark: the brush-drawn box (the strokes of 口) with
+    // the `>_` prompt inside. The box carries the theme accent and the prompt
+    // stays ordinary foreground, so the mark reads as a logo, not a terminal
+    // affordance.
     //
-    // Every line is a whole number of device pixels at the screen's own scale
-    // (MarkLayout.js), and the mark's origin snaps to the pixel grid, so the
-    // box and prompt are crisp on a 1x monitor and a 1.5x laptop panel alike.
-    // The canonical hand-drawn paths, scaled down to 12 px, fell on fractions
-    // of pixels and drew jagged.
+    // MarkLayout.js draws it pixel by pixel for the screen's own scale (12 px
+    // at 1x, 18 px at 1.5x), and the mark's origin snaps to the pixel grid, so
+    // every stroke lands on whole device pixels on a 1x monitor and a 1.5x
+    // laptop panel alike. The canonical hand-drawn paths, scaled down to
+    // 12 px, fell on fractions of pixels and drew jagged.
     property color frameColor: Color.accent
     property color promptColor: Color.foreground
 
@@ -103,6 +104,8 @@ Item {
                     width: modelData.w / root.devScale
                     height: modelData.h / root.devScale
                     color: modelData.part === "frame" ? root.frameColor : root.promptColor
+                    // A brush nub's partial pixel: its coverage, drawn as opacity.
+                    opacity: modelData.alpha
                     antialiasing: false
                 }
             }

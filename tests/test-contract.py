@@ -38,6 +38,7 @@ assert "property color promptColor: Color.foreground" in mark
 assert 'import "MarkLayout.js" as MarkLayout' in mark
 assert "MarkLayout.rects(Math.round(12 * devScale))" in mark, "the mark is laid out in whole device pixels"
 assert "antialiasing: false" in mark
+assert "opacity: modelData.alpha" in mark, "brush nubs are partial pixels"
 assert "PathSvg" not in mark and "Shape" not in mark, "scaled vector paths blur at the bar's 12 px"
 assert "devicePixelRatio" in mark and "Translate" in mark, "the bar mark snaps to device pixels"
 assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's icon bounds empty"

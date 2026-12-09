@@ -17,7 +17,8 @@ for (const span of spans.length ? spans : [12, 18, 24]) {
   for (const r of rects(span))
     for (let y = r.y; y < r.y + r.h; y++)
       for (let x = r.x; x < r.x + r.w; x++)
-        grid[y][x] = r.part === "frame" ? "#" : "o"
+        grid[y][x] = r.alpha >= 1 ? (r.part === "frame" ? "#" : "o")
+          : r.part === "frame" ? String(Math.round(r.alpha * 10)) : String.fromCharCode(96 + Math.round(r.alpha * 10))
   console.log(span + " px")
   console.log(grid.map((row) => row.join("")).join("\n") + "\n")
 }
