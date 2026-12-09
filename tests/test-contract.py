@@ -24,7 +24,7 @@ schema = {item["key"]: item for item in widget["schema"]}
 assert schema["projectPath"]["type"] == "path"
 assert schema["refreshIntervalSec"]["type"] == "integer"
 
-for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml", "AtoshellMark.qml", "MarkLayout.js"):
+for name in ("BarWidget.qml", "Service.qml", "TicketRow.qml", "QueueSummary.qml", "AtoshellMark.qml", "AtoshellLogo.qml", "MarkLayout.js"):
     path = ROOT / name
     assert path.is_file(), f"missing {name}"
     source = path.read_text(encoding="utf-8")
@@ -44,6 +44,16 @@ assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's ic
 assert "Qt.callLater(root.remeasure)" in mark, "snap after the bar measures icon bounds, never during it"
 assert (ROOT / "MarkLayout.js").read_text(encoding="utf-8").startswith(".pragma library")
 
+logo = (ROOT / "AtoshellLogo.qml").read_text(encoding="utf-8")
+assert "property color frameColor: Color.accent" in logo
+assert "property color promptColor: Color.foreground" in logo
+assert "Shape.CurveRenderer" in logo, "the hand-drawn logo needs antialiased curves"
+assert "Math.max(0.01," in logo
+canonical = re.findall(r' d="([^"]+)"', (ROOT / "assets" / "atoshell-mark.svg").read_text(encoding="utf-8"))
+assert len(canonical) == 3
+for d in canonical:
+    assert f'path: "{d}"' in logo, "the panel logo is the canonical hand-drawn artwork"
+
 helper = (ROOT / "bin" / "atoshell-snapshot").read_text(encoding="utf-8")
 assert 'cd -- "$project"' in helper
 assert 'atoshell list "$scope" --json' in helper
@@ -53,7 +63,9 @@ bar = (ROOT / "BarWidget.qml").read_text(encoding="utf-8")
 assert "KeyboardPanel" in bar
 assert "PanelKeyCatcher" in bar
 assert "PanelHero" in bar
-assert bar.count("AtoshellMark {") == 2
+assert bar.count("AtoshellMark {") == 1, "the pixel-laid mark is the bar icon only"
+assert bar.count("AtoshellLogo {") == 1, "the panel header shows the hand-drawn logo"
+assert bar.index("AtoshellMark {") < bar.index("KeyboardPanel {") < bar.index("AtoshellLogo {")
 assert bar.count("frameColor: Color.accent") == 2
 assert bar.count("promptColor: root.foreground") == 2
 assert "useActiveColor" not in bar
