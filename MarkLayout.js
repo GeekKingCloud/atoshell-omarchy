@@ -113,3 +113,30 @@ function rects(span) {
     }
     return out
 }
+
+// Device pixels per unit of the mark's 12-unit grid on a screen of `dpr`
+// device pixels per logical pixel, for a bar that draws icons `iconSize`
+// logical pixels wide (12 * 1.5 / 12 = 1.5 on the 1.5x laptop panel).
+function deviceScale(dpr, iconSize) {
+    var r = dpr > 0 ? dpr : 1
+    var size = iconSize > 0 ? iconSize : 12
+    return size * r / 12
+}
+
+// The sub-pixel shift, in grid units, that puts the drawn grid's origin on
+// whole device pixels, or null when the grid is not drawn at rest: before
+// layout (near zero scale) or mid-animation (the bar's press scale), when the
+// shift found would differ every frame. Only an exact match counts as rest: at
+// 0.999 of the resting scale the origin can still round to the neighbouring
+// pixel, and the mark would hop a pixel as the press animation settles. `placement` is the grid origin in
+// device pixels and device pixels per grid unit as drawn now ({ x, y, scale });
+// `devScale` is the resting scale, from deviceScale().
+function snap(placement, devScale) {
+    var s = placement ? placement.scale : 0
+    if (!(s > 0.25) || !(devScale > 0) || Math.abs(s / devScale - 1) > 1e-6)
+        return null
+    return {
+        x: (Math.round(placement.x) - placement.x) / s,
+        y: (Math.round(placement.y) - placement.y) / s
+    }
+}

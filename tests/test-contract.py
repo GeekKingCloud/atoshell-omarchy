@@ -43,6 +43,9 @@ assert "PathSvg" not in mark and "Shape" not in mark, "scaled vector paths blur 
 assert "devicePixelRatio" in mark and "Translate" in mark, "the bar mark snaps to device pixels"
 assert "Math.max(0.01," in mark, "a zero scale before layout leaves the bar's icon bounds empty"
 assert "Qt.callLater(root.remeasure)" in mark, "snap after the bar measures icon bounds, never during it"
+assert "MarkLayout.deviceScale(root.dpr, root.iconSize)" in mark, "the drawing comes from the screen and bar icon size"
+assert "devScale = " not in mark, "a held icon's press scale must not re-pick the drawing"
+assert "MarkLayout.snap(placement, devScale)" in mark, "snap only at the resting scale, never mid-press"
 assert (ROOT / "MarkLayout.js").read_text(encoding="utf-8").startswith(".pragma library")
 
 logo = (ROOT / "AtoshellLogo.qml").read_text(encoding="utf-8")
