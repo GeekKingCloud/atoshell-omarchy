@@ -239,7 +239,7 @@ Panel {
               Item {
                 width: Style.space(30)
                 height: width
-                AtoshellMark {
+                AtoshellLogo {
                   anchors.fill: parent
                   frameColor: Color.accent
                   promptColor: root.foreground
