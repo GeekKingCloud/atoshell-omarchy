@@ -34,6 +34,7 @@ Run from the repository root:
 bash tests/test-snapshot.sh
 python3 tests/test-contract.py
 QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/model-smoke.qml
+QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software qmlscene tests/mark-layout.qml
 shellcheck -x bin/atoshell-snapshot tests/test-snapshot.sh
 omarchy plugin validate .
 ```
