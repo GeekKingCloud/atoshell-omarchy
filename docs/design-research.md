@@ -118,7 +118,7 @@ Useful pattern: cheap local refresh and no external account dependency.
 ## Motion posture
 
 - Quattro's built-in cursor-color transition handles row navigation.
-- Refresh uses one 900 ms rotation while work is in flight.
+- While refreshing, only the refresh glyph rotates (900 ms per turn).
 - No pulsing agent indicators, skeleton shimmer, scrolling marquees, or autonomous panel motion.
 - Updates replace data in place instead of reordering with entrance animation.
 

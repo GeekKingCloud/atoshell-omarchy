@@ -111,7 +111,7 @@ Service.qml ── Process argv ── bin/atoshell-snapshot
                                   └─ atoshell list blockers --json
 ```
 
-The helper emits one stable JSON envelope. It derives blocked downstream tickets from Atoshell's blocker relationships, excludes blocked Ready tickets from Up Next, preserves the ranked order, and names each blocking prerequisite. An in-progress ticket remains in Active but receives the same urgent marker and “Blocked by” explanation when a prerequisite is unresolved. The helper never reads `.atoshell` files directly. Every CLI read has a ten-second timeout; on any failed refresh the service keeps the last good snapshot visible and marks it stale.
+The helper emits one stable JSON envelope. It derives blocked downstream tickets from Atoshell's blocker relationships, excludes blocked Ready tickets from Up Next, preserves the ranked order, and names each blocking prerequisite. An in-progress ticket remains in Active but receives the same urgent marker and “Blocked by” explanation when a prerequisite is unresolved. The helper never reads `.atoshell` files directly. Every CLI read has a ten-second timeout by default (`ATOSHELL_SNAPSHOT_TIMEOUT_SEC`, 1–120 s); on any failed refresh the service keeps the last good snapshot visible and marks it stale.
 
 ## Development
 
