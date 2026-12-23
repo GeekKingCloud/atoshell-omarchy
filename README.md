@@ -18,7 +18,7 @@ A small, read-only Omarchy Quattro panel for watching an Atoshell queue while co
 
 These three captures show one example of each useful view rather than repeating every state/theme combination. They are rendered from the real plugin QML through Quickshell's Qt OpenGL/RHI scenegraph with representative queue data—not HTML mockups. Each checked-in PNG retains two source pixels per intended README display pixel; the taskbar source was rendered at compositor scale 16. GitHub receives the HiDPI assets with explicit display widths rather than enlarging low-resolution crops.
 
-The mark is the Atoshell box with the `>_` prompt inside: the box follows the active theme accent and the prompt the normal foreground. In the bar the box is the hand-drawn one redrawn pixel by pixel: the three brush strokes of 口, with the entry tick, the top edge rising to the right, the pressed shoulder and the tail past the bottom, drawn separately for 12 px (1x) and 18 px (1.5x) in `MarkLayout.js` and snapped to the pixel grid. Stroke bodies are whole device pixels and partial pixels appear only where a stroke lands or lifts, so the mark stays crisp; other scales reuse one of the two drawings at a whole-number zoom. `node tools/mark_preview.js` prints the drawing for any size. The panel header, which has room for brush strokes, shows the canonical hand-drawn mark instead (`AtoshellLogo.qml`: the artwork in `assets/atoshell-mark.svg` in the theme's accent and foreground, drawn with antialiased curves). The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets.
+The mark is the Atoshell box with the `>_` prompt inside: the box follows the active theme accent and the prompt the normal foreground. In the bar the box is the hand-drawn 口 redrawn pixel by pixel, separately for 12 px (1x) and 18 px (1.5x) in `MarkLayout.js`, and snapped to the pixel grid so it stays crisp; other scales reuse one of the two drawings at a whole-number zoom (stroke anatomy and why: [design research](docs/design-research.md#theme-and-tokens)). `node tools/mark_preview.js` prints the drawing for any size. The panel header shows the canonical hand-drawn mark instead (`AtoshellLogo.qml`: the artwork in `assets/atoshell-mark.svg` in the theme's accent and foreground, drawn with antialiased curves). The fixed green-and-white SVG and 128×128 PNG remain the standalone Atoshell brand assets.
 
 ## What v1 shows
 
@@ -30,6 +30,21 @@ The mark is the Atoshell box with the `>_` prompt inside: the box follows the ac
 - Theme-native mouse and keyboard navigation
 
 This is deliberately an observability surface, not another ticket editor. Atoshell remains the only owner of queue semantics and data.
+
+## Security and privacy
+
+Omarchy plugins are unsandboxed QML inside the long-lived shell. This plugin therefore keeps its attack surface intentionally small:
+
+- commands use Quickshell's argv-array `Process` API, not interpolated shell strings;
+- the project path is passed as one argument and changed into with `cd --`;
+- no network access, credentials, telemetry, database, or install hook;
+- returned titles/comments use `Text.PlainText`, and dynamic labels passed into shared AutoText components are neutralized first;
+- refreshes are read-only;
+- transient failures preserve known data rather than pretending the queue is empty.
+
+The configured project is a trust boundary: Atoshell reads that project's local configuration with your user account. Point the plugin only at projects you trust.
+
+Review any plugin before enabling it, including this one.
 
 ## Requirements
 
@@ -126,21 +141,6 @@ omarchy plugin validate .
 ```
 
 See [`docs/design-research.md`](docs/design-research.md) for the source-backed UI decisions and [`docs/preview.html`](docs/preview.html) for the deterministic visual reference.
-
-## Security and privacy
-
-Omarchy plugins are unsandboxed QML inside the long-lived shell. This plugin therefore keeps its attack surface intentionally small:
-
-- commands use Quickshell's argv-array `Process` API, not interpolated shell strings;
-- the project path is passed as one argument and changed into with `cd --`;
-- no network access, credentials, telemetry, database, or install hook;
-- returned titles/comments use `Text.PlainText`, and dynamic labels passed into shared AutoText components are neutralized first;
-- refreshes are read-only;
-- transient failures preserve known data rather than pretending the queue is empty.
-
-The configured project is a trust boundary: Atoshell reads that project's local configuration with your user account. Point the plugin only at projects you trust.
-
-Review any plugin before enabling it, including this one.
 
 ## License
 
