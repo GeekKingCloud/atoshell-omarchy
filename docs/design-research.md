@@ -13,6 +13,14 @@ This is a **Monitor** surface first and an **Inspect** surface second:
 
 A kanban board, ticket editor, charts, and remote integrations would make the wrong surface and duplicate Atoshell.
 
+## Data and security decisions
+
+- Use `atoshell list in-progress --json`, `list ready --json`, and `list blockers --json` rather than parsing `.atoshell` files or assuming customized status labels.
+- Remove blocked IDs from Ready in the adapter; the sections are mutually understandable even if Atoshell's ready scope includes blocked tickets.
+- Pass commands as argv arrays. The only shell boundary is the checked-in helper, which changes directory with `cd -- "$project"`.
+- Render all ticket-controlled strings with `Text.PlainText`.
+- No network access, tokens, telemetry, install hook, or write command.
+
 ## Authoritative Quattro findings
 
 ### Plugin lifecycle
@@ -107,18 +115,10 @@ Useful pattern: cheap local refresh and no external account dependency.
 - **Refresh error with prior data:** preserve last good data and show a stale banner. Never translate “could not read” into “nothing queued.”
 - **Refreshing:** rotate only the refresh glyph and update tooltip copy.
 
-## Data and security decisions
-
-- Use `atoshell list in-progress --json`, `list ready --json`, and `list blockers --json` rather than parsing `.atoshell` files or assuming customized status labels.
-- Remove blocked IDs from Ready in the adapter; the sections are mutually understandable even if Atoshell's ready scope includes blocked tickets.
-- Pass commands as argv arrays. The only shell boundary is the checked-in helper, which changes directory with `cd -- "$project"`.
-- Render all ticket-controlled strings with `Text.PlainText`.
-- No network access, tokens, telemetry, install hook, or write command.
-
 ## Motion posture
 
 - Quattro's built-in cursor-color transition handles row navigation.
-- Refresh uses one 900 ms rotation while work is in flight.
+- While refreshing, only the refresh glyph rotates (900 ms per turn).
 - No pulsing agent indicators, skeleton shimmer, scrolling marquees, or autonomous panel motion.
 - Updates replace data in place instead of reordering with entrance animation.
 
